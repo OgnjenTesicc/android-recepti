@@ -1,50 +1,64 @@
 package com.example.androidrecepti.data.local.entity;
+
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
 
 @Entity(tableName = "comments")
 public class CommentEntity {
+
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String recipeId;
+
+    @NonNull
     private String userId;
+
+    @NonNull
     private String text;
+
     private Long createdAt;
     private String parentCommentId;
 
-    public CommentEntity(){}
+    public CommentEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getRecipeId() {
         return recipeId;
     }
 
-    public void setRecipeId(String recipeId) {
+    public void setRecipeId(@NonNull String recipeId) {
         this.recipeId = recipeId;
     }
 
+    @NonNull
     public String getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
+    public void setUserId(@NonNull String userId) {
         this.userId = userId;
     }
 
+    @NonNull
     public String getText() {
         return text;
     }
 
-    public void setText(String text) {
+    public void setText(@NonNull String text) {
         this.text = text;
     }
 

@@ -23,4 +23,11 @@ public interface IngredientDao {
 
     @Query("SELECT * FROM ingredients WHERE id = :id")
     IngredientEntity getById(String id);
+
+    @Query("SELECT * FROM ingredients WHERE categoryId = :categoryId")
+    List<IngredientEntity> getByCategoryId(String categoryId);
+
+    @Query("SELECT * FROM ingredients WHERE barcode = :barcode LIMIT 1")
+    IngredientEntity getByBarcode(String barcode);
+
 }

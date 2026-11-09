@@ -1,42 +1,53 @@
 package com.example.androidrecepti.data.local.entity;
+
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
+
 @Entity(tableName = "recipe_ingredients")
 public class RecipeIngredientEntity {
 
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String recipeId;
+
+    @NonNull
     private String ingredientId;
+
     private Double quantity;
     private String unit;
     private String quantityDescription;
 
-    public RecipeIngredientEntity(){}
+    public RecipeIngredientEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getRecipeId() {
         return recipeId;
     }
 
-    public void setRecipeId(String recipeId) {
+    public void setRecipeId(@NonNull String recipeId) {
         this.recipeId = recipeId;
     }
 
+    @NonNull
     public String getIngredientId() {
         return ingredientId;
     }
 
-    public void setIngredientId(String ingredientId) {
+    public void setIngredientId(@NonNull String ingredientId) {
         this.ingredientId = ingredientId;
     }
 

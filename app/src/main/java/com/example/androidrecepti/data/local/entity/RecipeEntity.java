@@ -8,10 +8,16 @@ public class RecipeEntity {
     @PrimaryKey
     @NonNull
     private String id;
+    @NonNull
     private String name;
+    @NonNull
     private String authorId;
     private String authorRegionAtCreation;
+
+    @NonNull
     private String mealTypeId;
+
+    @NonNull
     private String dishTypeId;
     private String dietTypeId;
     private int servings;
@@ -30,27 +36,29 @@ public class RecipeEntity {
 
     public RecipeEntity(){}
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getName() {
         return name;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         this.name = name;
     }
-
+    @NonNull
     public String getAuthorId() {
         return authorId;
     }
 
-    public void setAuthorId(String authorId) {
+    public void setAuthorId(@NonNull String authorId) {
         this.authorId = authorId;
     }
 
@@ -61,20 +69,20 @@ public class RecipeEntity {
     public void setAuthorRegionAtCreation(String authorRegionAtCreation) {
         this.authorRegionAtCreation = authorRegionAtCreation;
     }
-
+    @NonNull
     public String getMealTypeId() {
         return mealTypeId;
     }
 
-    public void setMealTypeId(String mealTypeId) {
+    public void setMealTypeId(@NonNull String mealTypeId) {
         this.mealTypeId = mealTypeId;
     }
-
+    @NonNull
     public String getDishTypeId() {
         return dishTypeId;
     }
 
-    public void setDishTypeId(String dishTypeId) {
+    public void setDishTypeId(@NonNull String dishTypeId) {
         this.dishTypeId = dishTypeId;
     }
 

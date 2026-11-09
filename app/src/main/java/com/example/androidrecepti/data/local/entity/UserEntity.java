@@ -33,6 +33,8 @@ public class UserEntity {
         this.region = region;
         this.bio = bio;
     }
+    public UserEntity() {
+    }
 
     @NonNull
     public String getId() {

@@ -1,11 +1,11 @@
 package com.example.androidrecepti.domain.model;
 
-public class IngridientCategory {
+public class IngredientCategory {
     private String id;
     private String name;
     private String description;
 
-    public IngridientCategory(){}
+    public IngredientCategory(){}
 
     public String getId() {
         return id;

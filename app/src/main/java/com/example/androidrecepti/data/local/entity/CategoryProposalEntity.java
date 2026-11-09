@@ -1,36 +1,51 @@
 package com.example.androidrecepti.data.local.entity;
+
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
+
 @Entity(tableName = "category_proposals")
 public class CategoryProposalEntity {
+
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String userId;
+
     private String targetIngredientId;
+
+    @NonNull
     private String proposedName;
+
     private String explanation;
+
+    @NonNull
     private String status;
+
     private String adminResponse;
     private long createdAt;
     private long updatedAt;
 
-    public CategoryProposalEntity(){}
+    public CategoryProposalEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
+    public void setUserId(@NonNull String userId) {
         this.userId = userId;
     }
 
@@ -42,11 +57,12 @@ public class CategoryProposalEntity {
         this.targetIngredientId = targetIngredientId;
     }
 
+    @NonNull
     public String getProposedName() {
         return proposedName;
     }
 
-    public void setProposedName(String proposedName) {
+    public void setProposedName(@NonNull String proposedName) {
         this.proposedName = proposedName;
     }
 
@@ -58,11 +74,12 @@ public class CategoryProposalEntity {
         this.explanation = explanation;
     }
 
+    @NonNull
     public String getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(@NonNull String status) {
         this.status = status;
     }
 

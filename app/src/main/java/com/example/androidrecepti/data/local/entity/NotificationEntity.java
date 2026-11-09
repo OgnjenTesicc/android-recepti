@@ -1,61 +1,79 @@
 package com.example.androidrecepti.data.local.entity;
+
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
 
 @Entity(tableName = "notifications")
 public class NotificationEntity {
+
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String userId;
+
+    @NonNull
     private String title;
+
+    @NonNull
     private String message;
+
+    @NonNull
     private String type;
+
     private String referenceType;
     private String referenceId;
+
     private boolean read;
     private long createdAt;
 
-    public NotificationEntity(){}
+    public NotificationEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
+    public void setUserId(@NonNull String userId) {
         this.userId = userId;
     }
 
+    @NonNull
     public String getTitle() {
         return title;
     }
 
-    public void setTitle(String title) {
+    public void setTitle(@NonNull String title) {
         this.title = title;
     }
 
+    @NonNull
     public String getMessage() {
         return message;
     }
 
-    public void setMessage(String message) {
+    public void setMessage(@NonNull String message) {
         this.message = message;
     }
 
+    @NonNull
     public String getType() {
         return type;
     }
 
-    public void setType(String type) {
+    public void setType(@NonNull String type) {
         this.type = type;
     }
 

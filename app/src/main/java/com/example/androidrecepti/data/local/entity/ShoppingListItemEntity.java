@@ -1,41 +1,53 @@
 package com.example.androidrecepti.data.local.entity;
+
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
+
 @Entity(tableName = "shopping_list_items")
 public class ShoppingListItemEntity {
+
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String shoppingListId;
+
+    @NonNull
     private String ingredientId;
+
     private Double quantity;
     private String unit;
     private boolean purchased;
 
-    public ShoppingListItemEntity(){}
+    public ShoppingListItemEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getShoppingListId() {
         return shoppingListId;
     }
 
-    public void setShoppingListId(String shoppingListId) {
+    public void setShoppingListId(@NonNull String shoppingListId) {
         this.shoppingListId = shoppingListId;
     }
 
+    @NonNull
     public String getIngredientId() {
         return ingredientId;
     }
 
-    public void setIngredientId(String ingredientId) {
+    public void setIngredientId(@NonNull String ingredientId) {
         this.ingredientId = ingredientId;
     }
 

@@ -50,6 +50,8 @@ import com.example.androidrecepti.data.local.dao.ReportDao;
 import com.example.androidrecepti.data.local.dao.RecentlyViewedRecipeDao;
 import com.example.androidrecepti.data.local.dao.RecentlyCookedRecipeDao;
 import com.example.androidrecepti.data.local.dao.NotificationDao;
+import androidx.room.TypeConverters;
+@TypeConverters(Converters.class)
 @Database(
         entities = {
                 IngredientEntity.class,

@@ -1,35 +1,52 @@
 package com.example.androidrecepti.data.local.entity;
+
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
+
 @Entity(tableName = "recipe_steps")
 public class RecipeStepEntity {
+
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String recipeId;
+
     private int stepNumber;
+
+    @NonNull
     private String title;
+
+    @NonNull
     private String description;
+
     private String imageUrls;
+
+    @NonNull
     private String preparationType;
+
     private Integer durationMinutes;
 
-    public RecipeStepEntity(){}
+    public RecipeStepEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getRecipeId() {
         return recipeId;
     }
 
-    public void setRecipeId(String recipeId) {
+    public void setRecipeId(@NonNull String recipeId) {
         this.recipeId = recipeId;
     }
 
@@ -41,19 +58,21 @@ public class RecipeStepEntity {
         this.stepNumber = stepNumber;
     }
 
+    @NonNull
     public String getTitle() {
         return title;
     }
 
-    public void setTitle(String title) {
+    public void setTitle(@NonNull String title) {
         this.title = title;
     }
 
+    @NonNull
     public String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
+    public void setDescription(@NonNull String description) {
         this.description = description;
     }
 
@@ -65,11 +84,12 @@ public class RecipeStepEntity {
         this.imageUrls = imageUrls;
     }
 
+    @NonNull
     public String getPreparationType() {
         return preparationType;
     }
 
-    public void setPreparationType(String preparationType) {
+    public void setPreparationType(@NonNull String preparationType) {
         this.preparationType = preparationType;
     }
 

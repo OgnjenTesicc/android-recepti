@@ -1,31 +1,38 @@
 package com.example.androidrecepti.data.local.entity;
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
 
 @Entity(tableName = "dish_types")
 public class DishTypeEntity {
+
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String name;
+
     private String description;
 
-    public DishTypeEntity(){}
+    public DishTypeEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getName() {
         return name;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         this.name = name;
     }
 

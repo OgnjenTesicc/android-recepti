@@ -1,54 +1,73 @@
 package com.example.androidrecepti.data.local.entity;
+
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import androidx.annotation.NonNull;
 
 @Entity(tableName = "reports")
 public class ReportEntity {
+
     @PrimaryKey
     @NonNull
     private String id;
+
+    @NonNull
     private String reporterUserId;
+
+    @NonNull
     private String targetType;
+
+    @NonNull
     private String targetId;
+
     private String recipeId;
+
+    @NonNull
     private String reason;
+
+    @NonNull
     private String status;
+
     private String adminReason;
     private Long createdAt;
     private Long updatedAt;
 
-    public ReportEntity(){}
+    public ReportEntity() {
+    }
 
+    @NonNull
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(@NonNull String id) {
         this.id = id;
     }
 
+    @NonNull
     public String getReporterUserId() {
         return reporterUserId;
     }
 
-    public void setReporterUserId(String reporterUserId) {
+    public void setReporterUserId(@NonNull String reporterUserId) {
         this.reporterUserId = reporterUserId;
     }
 
+    @NonNull
     public String getTargetType() {
         return targetType;
     }
 
-    public void setTargetType(String targetType) {
+    public void setTargetType(@NonNull String targetType) {
         this.targetType = targetType;
     }
 
+    @NonNull
     public String getTargetId() {
         return targetId;
     }
 
-    public void setTargetId(String targetId) {
+    public void setTargetId(@NonNull String targetId) {
         this.targetId = targetId;
     }
 
@@ -60,19 +79,21 @@ public class ReportEntity {
         this.recipeId = recipeId;
     }
 
+    @NonNull
     public String getReason() {
         return reason;
     }
 
-    public void setReason(String reason) {
+    public void setReason(@NonNull String reason) {
         this.reason = reason;
     }
 
+    @NonNull
     public String getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(@NonNull String status) {
         this.status = status;
     }
 

@@ -23,4 +23,7 @@ public interface RecipeDao {
 
     @Query("SELECT * FROM recipes WHERE id = :id")
     RecipeEntity getById(String id);
+
+    @Query("SELECT * FROM recipes WHERE authorId = :authorId")
+    List<RecipeEntity> getByAuthorId(String authorId);
 }
