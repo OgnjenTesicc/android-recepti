@@ -83,4 +83,22 @@ public class FirestoreUserManager {
                 .addOnSuccessListener(result -> callback.onSuccess())
                 .addOnFailureListener(callback::onFailure);
     }
+
+    public void updateProfileFields(
+            String userId,
+            String region,
+            String bio,
+            FirebaseAuthCallback callback) {
+
+        Map<String, Object> updates = new HashMap<>();
+
+        updates.put("region", region);
+        updates.put("bio", bio);
+
+        firestore.collection("users")
+                .document(userId)
+                .update(updates)
+                .addOnSuccessListener(result -> callback.onSuccess())
+                .addOnFailureListener(callback::onFailure);
+    }
 }

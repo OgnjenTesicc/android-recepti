@@ -47,7 +47,7 @@ public class FirebaseAuthManager {
         }
 
         if (exception instanceof com.google.firebase.auth.FirebaseAuthInvalidCredentialsException) {
-            return "Email adresa nije ispravna.";
+            return "Email adresa/lozinka nije ispravna.";
         }
 
         if (exception instanceof com.google.firebase.FirebaseNetworkException) {
