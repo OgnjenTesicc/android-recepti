@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="app_primary">#FFB59C</color>
+    <color name="app_on_primary">#5D1C08</color>
+    <color name="app_primary_container">#8F2D14</color>
+    <color name="app_on_primary_container">#FBE3D6</color>
+
+    <color name="app_secondary">#B6CC8F</color>
+    <color name="app_on_secondary">#263B10</color>
+    <color name="app_secondary_container">#3F5624</color>
+    <color name="app_on_secondary_container">#E6EDD6</color>
+
+    <color name="app_accent">#E9A23B</color>
+    <color name="app_on_accent">#2B1D16</color>
+
+    <color name="app_background">#1C1510</color>
+    <color name="app_surface">#261D17</color>
+    <color name="app_surface_container">#30251D</color>
+    <color name="app_surface_variant">#392C23</color>
+
+    <color name="app_text">#F5E5D7</color>
+    <color name="app_muted">#C9B5A5</color>
+    <color name="app_outline">#A38D7B</color>
+    <color name="app_border">#514135</color>
+
+    <color name="app_error">#FFB4AB</color>
+    <color name="app_on_error">#690005</color>
+
+</resources>
