@@ -86,6 +86,7 @@ public class IngredientRepositoryImpl implements IngredientRepository {
         entity.setType(ingredient.getType().name());
         entity.setBrand(ingredient.getBrand());
         entity.setBarcode(ingredient.getBarcode());
+        entity.setQuantityOptional(ingredient.isQuantityOptional());
 
         return entity;
     }
@@ -100,6 +101,7 @@ public class IngredientRepositoryImpl implements IngredientRepository {
         ingredient.setType(IngredientType.valueOf(entity.getType()));
         ingredient.setBrand(entity.getBrand());
         ingredient.setBarcode(entity.getBarcode());
+        ingredient.setQuantityOptional(entity.isQuantityOptional());
 
         return ingredient;
     }

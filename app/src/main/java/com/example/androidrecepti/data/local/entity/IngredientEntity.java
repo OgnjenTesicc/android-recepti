@@ -3,6 +3,7 @@ package com.example.androidrecepti.data.local.entity;
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import androidx.room.ColumnInfo;
 
 @Entity(tableName = "ingredients")
 public class IngredientEntity {
@@ -26,6 +27,8 @@ public class IngredientEntity {
     private String brand;
     private String barcode;
 
+    @ColumnInfo(defaultValue = "0")
+    private boolean quantityOptional;
     public IngredientEntity() {
     }
 
@@ -88,5 +91,13 @@ public class IngredientEntity {
 
     public void setBarcode(String barcode) {
         this.barcode = barcode;
+    }
+
+    public boolean isQuantityOptional() {
+        return quantityOptional;
+    }
+
+    public void setQuantityOptional(boolean quantityOptional) {
+        this.quantityOptional = quantityOptional;
     }
 }

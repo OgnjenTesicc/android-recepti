@@ -16,6 +16,8 @@ import com.example.androidrecepti.domain.repository.UserRepository;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import com.google.firebase.auth.FirebaseUser;
+import com.example.androidrecepti.data.remote.firestore.UserRoleCallback;
 
 public class AuthService {
 
@@ -542,5 +544,55 @@ public class AuthService {
 
     public void sendEmailVerification(FirebaseAuthCallback callback) {
         firebaseAuthManager.sendEmailVerification(callback);
+    }
+
+    public void ensureCurrentPublicProfile(
+            FirebaseAuthCallback callback) {
+
+        FirebaseUser firebaseUser = firebaseAuthManager
+                .getFirebaseAuth()
+                .getCurrentUser();
+
+        if (firebaseUser == null || !firebaseUser.isEmailVerified()) {
+            callback.onFailure(
+                    new IllegalStateException(
+                            "Korisnik nije prijavljen ili aktiviran."
+                    )
+            );
+            return;
+        }
+
+        firestoreUserManager.ensurePublicProfile(
+                firebaseUser.getUid(),
+                callback
+        );
+    }
+
+    public void getCurrentUserRole(UserRoleCallback callback) {
+
+        FirebaseUser firebaseUser = firebaseAuthManager
+                .getFirebaseAuth()
+                .getCurrentUser();
+
+        if (firebaseUser == null || !firebaseUser.isEmailVerified()) {
+            callback.onFailure(
+                    new Exception("Korisnik nije prijavljen ili aktiviran.")
+            );
+            return;
+        }
+
+        firestoreUserManager.getUserRole(
+                firebaseUser.getUid(),
+                callback
+        );
+    }
+
+    public String getCurrentUserId() {
+
+        FirebaseUser user = firebaseAuthManager
+                .getFirebaseAuth()
+                .getCurrentUser();
+
+        return user == null ? null : user.getUid();
     }
 }

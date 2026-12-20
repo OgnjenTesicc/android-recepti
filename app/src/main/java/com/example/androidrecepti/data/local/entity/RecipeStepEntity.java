@@ -3,9 +3,14 @@ package com.example.androidrecepti.data.local.entity;
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import androidx.room.Index;
 
-@Entity(tableName = "recipe_steps")
-public class RecipeStepEntity {
+@Entity(
+        tableName = "recipe_steps",
+        indices = {
+                @Index(value = {"recipeId", "stepNumber"}, unique = true)
+        }
+)public class RecipeStepEntity {
 
     @PrimaryKey
     @NonNull

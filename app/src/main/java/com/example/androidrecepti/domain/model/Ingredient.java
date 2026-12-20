@@ -10,6 +10,8 @@ public class Ingredient {
 
     private String brand;
 
+    private boolean quantityOptional;
+
     public Ingredient() {
     }
 
@@ -67,5 +69,13 @@ public class Ingredient {
 
     public void setBrand(String brand){
         this.brand = brand;
+    }
+
+    public boolean isQuantityOptional() {
+        return quantityOptional;
+    }
+
+    public void setQuantityOptional(boolean quantityOptional) {
+        this.quantityOptional = quantityOptional;
     }
 }
