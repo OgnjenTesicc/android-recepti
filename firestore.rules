@@ -1,67 +1,118 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Korisnicki profili
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerified() {
+      return isSignedIn()
+             && request.auth.token.email_verified == true;
+    }
+
+    function publicProfileMatches(profile, user) {
+      return profile.keys().hasOnly([
+               "id", "username", "profileImageUrl", "region", "bio"
+             ])
+             && profile.id == user.id
+             && profile.username == user.username
+             && profile.profileImageUrl == user.profileImageUrl
+             && profile.region == user.region
+             && profile.bio == user.bio;
+    }
+
+    // Privatni korisnicki podaci
     match /users/{userId} {
 
-      // Korisnik moze da cita samo svoj profil
-      allow get: if request.auth != null
-                 && request.auth.uid == userId;
+      allow get: if isOwner(userId);
 
-      // Nije dozvoljeno listanje svih korisnika
       allow list: if false;
 
-      // Novi profil moze da se kreira samo za
-      // trenutno prijavljenog korisnika i sa USER ulogom
-      allow create: if request.auth != null
-                    && request.auth.uid == userId
+      allow create: if isOwner(userId)
                     && request.resource.data.id == userId
                     && request.resource.data.role == "USER"
                     && request.resource.data.keys().hasAll([
-                      "id",
-                      "username",
-                      "email",
-                      "role",
-                      "profileImageUrl",
-                      "region",
-                      "bio"
-                    ]);
+                      "id", "username", "email", "role",
+                      "profileImageUrl", "region", "bio"
+                    ])
+                    && request.resource.data.keys().hasOnly([
+                      "id", "username", "email", "role",
+                      "profileImageUrl", "region", "bio"
+                    ])
+                    && request.resource.data.email.lower()
+                       == request.auth.token.email.lower()
+                    && publicProfileMatches(
+                      getAfter(/databases/$(database)/documents/publicProfiles/$(userId)).data,
+                      request.resource.data
+                    );
 
-      // Korisnik moze da menja svoj profil,
-      // ali ne moze da promeni ID, korisnicko ime ili ulogu
-      allow update: if request.auth != null
-                    && request.auth.uid == userId
-                    && request.resource.data.id == resource.data.id
-                    && request.resource.data.username == resource.data.username
-                    && request.resource.data.role == resource.data.role;
+      allow update: if isOwner(userId)
+                    && isVerified()
+                    && request.resource.data.diff(resource.data)
+                       .affectedKeys().hasOnly([
+                         "profileImageUrl", "region", "bio"
+                       ])
+                    && publicProfileMatches(
+                      getAfter(/databases/$(database)/documents/publicProfiles/$(userId)).data,
+                      request.resource.data
+                    );
 
-      // Korisnik moze da obrise samo svoj profil
-      allow delete: if request.auth != null
-                    && request.auth.uid == userId;
+      allow delete: if isOwner(userId)
+                    && !existsAfter(
+                      /databases/$(database)/documents/publicProfiles/$(userId)
+                    );
+    }
+
+    // Javni korisnicki profili
+    match /publicProfiles/{userId} {
+
+      allow get: if isVerified();
+
+      allow list: if false;
+
+      allow create, update: if isOwner(userId)
+                           && (isVerified() || !exists(
+                             /databases/$(database)/documents/users/$(userId)
+                           ))
+                           && publicProfileMatches(
+                             request.resource.data,
+                             getAfter(/databases/$(database)/documents/users/$(userId)).data
+                           );
+
+      allow delete: if isOwner(userId)
+                    && !existsAfter(
+                      /databases/$(database)/documents/users/$(userId)
+                    );
     }
 
     // Rezervisana korisnicka imena
     match /usernames/{username} {
 
-      // Potrebno za pronalazenje email adrese
-      // prilikom prijave korisnickim imenom
       allow get: if true;
 
-      // Nije dozvoljeno listanje svih korisnickih imena
       allow list: if false;
 
-      // Rezervacija samo od strane vlasnika Firebase naloga
-      allow create: if request.auth != null
-                    && request.resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+                    && request.resource.data.keys().hasOnly([
+                      "userId", "username", "email"
+                    ])
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.username.matches(
+                      "[a-zA-Z0-9_]{3,20}"
+                    )
+                    && request.resource.data.username.lower() == username
+                    && request.resource.data.email.lower()
+                       == request.auth.token.email.lower();
 
-      // Nije dozvoljeno menjanje postojece rezervacije
       allow update: if false;
 
-      // Samo vlasnik moze da oslobodi korisnicko ime
-      allow delete: if request.auth != null
+      allow delete: if isSignedIn()
                     && resource.data.userId == request.auth.uid;
     }
   }

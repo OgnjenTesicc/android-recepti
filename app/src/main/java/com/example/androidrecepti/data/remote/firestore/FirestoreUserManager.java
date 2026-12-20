@@ -5,9 +5,11 @@ import com.example.androidrecepti.domain.model.User;
 import com.example.androidrecepti.domain.model.UserRole;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.DocumentSnapshot;
-
 import java.util.HashMap;
 import java.util.Map;
+import com.google.firebase.firestore.WriteBatch;
+import com.google.firebase.firestore.DocumentReference;
+import com.example.androidrecepti.domain.model.PublicProfile;
 
 public class FirestoreUserManager {
 
@@ -29,9 +31,20 @@ public class FirestoreUserManager {
         data.put("region", user.getRegion());
         data.put("bio", user.getBio());
 
-        firestore.collection("users")
-                .document(user.getId())
-                .set(data)
+        DocumentReference userRef = firestore
+                .collection("users")
+                .document(user.getId());
+
+        DocumentReference publicProfileRef = firestore
+                .collection("publicProfiles")
+                .document(user.getId());
+
+        WriteBatch batch = firestore.batch();
+
+        batch.set(userRef, data);
+        batch.set(publicProfileRef, toPublicProfileData(user));
+
+        batch.commit()
                 .addOnSuccessListener(result -> callback.onSuccess())
                 .addOnFailureListener(callback::onFailure);
     }
@@ -75,30 +88,101 @@ public class FirestoreUserManager {
                 .addOnFailureListener(callback::onFailure);
     }
 
-    public void deleteUser(String userId, FirebaseAuthCallback callback) {
+    public void deleteUser(String userId,
+                           FirebaseAuthCallback callback) {
 
-        firestore.collection("users")
-                .document(userId)
-                .delete()
+        WriteBatch batch = firestore.batch();
+
+        batch.delete(firestore.collection("users")
+                .document(userId));
+
+        batch.delete(firestore.collection("publicProfiles")
+                .document(userId));
+
+        batch.commit()
                 .addOnSuccessListener(result -> callback.onSuccess())
                 .addOnFailureListener(callback::onFailure);
     }
 
     public void updateProfileFields(
-            String userId,
+            User user,
             String region,
             String bio,
             FirebaseAuthCallback callback) {
 
         Map<String, Object> updates = new HashMap<>();
-
         updates.put("region", region);
         updates.put("bio", bio);
 
-        firestore.collection("users")
-                .document(userId)
-                .update(updates)
+        Map<String, Object> publicData = toPublicProfileData(user);
+        publicData.put("region", region);
+        publicData.put("bio", bio);
+
+        DocumentReference userRef = firestore
+                .collection("users")
+                .document(user.getId());
+
+        DocumentReference publicProfileRef = firestore
+                .collection("publicProfiles")
+                .document(user.getId());
+
+        WriteBatch batch = firestore.batch();
+
+        batch.update(userRef, updates);
+        batch.set(publicProfileRef, publicData);
+
+        batch.commit()
                 .addOnSuccessListener(result -> callback.onSuccess())
                 .addOnFailureListener(callback::onFailure);
     }
+
+    private Map<String, Object> toPublicProfileData(User user) {
+
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("id", user.getId());
+        data.put("username", user.getUsername());
+        data.put("profileImageUrl", user.getProfileImageUrl());
+        data.put("region", user.getRegion());
+        data.put("bio", user.getBio());
+
+        return data;
+    }
+    public void getPublicProfile(
+            String userId,
+            FirestorePublicProfileCallback callback) {
+
+        firestore.collection("publicProfiles")
+                .document(userId)
+                .get()
+                .addOnSuccessListener(document -> {
+
+                    if (!document.exists()) {
+                        callback.onFailure(
+                                new Exception("Korisnički profil nije pronađen.")
+                        );
+                        return;
+                    }
+
+                    try {
+
+                        PublicProfile profile =
+                                document.toObject(PublicProfile.class);
+
+                        if (profile == null) {
+                            callback.onFailure(
+                                    new Exception("Podaci profila nisu ispravni.")
+                            );
+                            return;
+                        }
+
+                        callback.onSuccess(profile);
+
+                    } catch (Exception e) {
+                        callback.onFailure(e);
+                    }
+                })
+                .addOnFailureListener(callback::onFailure);
+    }
+
 }

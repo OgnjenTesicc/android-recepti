@@ -111,7 +111,7 @@ public class EditProfileActivity extends AppCompatActivity {
         saveProfileButton.setEnabled(false);
 
         firestoreUserManager.updateProfileFields(
-                currentUser.getId(),
+                currentUser,
                 region,
                 bio,
                 new FirebaseAuthCallback() {
