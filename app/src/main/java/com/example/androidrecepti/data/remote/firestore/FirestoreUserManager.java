@@ -185,4 +185,51 @@ public class FirestoreUserManager {
                 .addOnFailureListener(callback::onFailure);
     }
 
+
+    public void ensurePublicProfile(
+            String userId,
+            FirebaseAuthCallback callback) {
+
+        DocumentReference userRef = firestore
+                .collection("users")
+                .document(userId);
+
+        DocumentReference publicProfileRef = firestore
+                .collection("publicProfiles")
+                .document(userId);
+
+        firestore.runTransaction(transaction -> {
+
+                    DocumentSnapshot publicDocument =
+                            transaction.get(publicProfileRef);
+
+                    if (publicDocument.exists()) {
+                        return null;
+                    }
+
+                    DocumentSnapshot userDocument =
+                            transaction.get(userRef);
+
+                    if (!userDocument.exists()) {
+                        throw new IllegalStateException(
+                                "Korisnički profil nije pronađen."
+                        );
+                    }
+
+                    Map<String, Object> data = new HashMap<>();
+
+                    data.put("id", userId);
+                    data.put("username", userDocument.getString("username"));
+                    data.put("profileImageUrl", userDocument.getString("profileImageUrl"));
+                    data.put("region", userDocument.getString("region"));
+                    data.put("bio", userDocument.getString("bio"));
+
+                    transaction.set(publicProfileRef, data);
+
+                    return null;
+
+                }).addOnSuccessListener(result -> callback.onSuccess())
+                .addOnFailureListener(callback::onFailure);
+    }
+
 }

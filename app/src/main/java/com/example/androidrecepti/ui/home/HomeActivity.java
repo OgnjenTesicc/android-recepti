@@ -12,6 +12,8 @@ import com.example.androidrecepti.MainActivity;
 import com.example.androidrecepti.data.remote.auth.AuthService;
 import com.example.androidrecepti.ui.auth.ChangePasswordActivity;
 import com.example.androidrecepti.ui.profile.ProfileActivity;
+import android.util.Log;
+import com.example.androidrecepti.data.remote.auth.FirebaseAuthCallback;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -22,6 +24,23 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         authService = new AuthService(this);
+
+        authService.ensureCurrentPublicProfile(
+                new FirebaseAuthCallback() {
+
+                    @Override
+                    public void onSuccess() {
+                        Log.d("HomeActivity", "Public profile is available.");
+                    }
+
+                    @Override
+                    public void onFailure(Exception exception) {
+                        Log.w("HomeActivity",
+                                "Public profile synchronization failed.",
+                                exception);
+                    }
+                }
+        );
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
