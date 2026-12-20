@@ -3,9 +3,14 @@ package com.example.androidrecepti.data.local.entity;
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import androidx.room.Index;
 
-@Entity(tableName = "favorites")
-public class FavoriteEntity {
+@Entity(
+        tableName = "favorites",
+        indices = {
+                @Index(value = {"userId", "recipeId"}, unique = true)
+        }
+)public class FavoriteEntity {
 
     @PrimaryKey
     @NonNull

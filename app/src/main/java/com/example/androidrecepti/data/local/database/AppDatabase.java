@@ -51,6 +51,9 @@ import com.example.androidrecepti.data.local.dao.RecentlyViewedRecipeDao;
 import com.example.androidrecepti.data.local.dao.RecentlyCookedRecipeDao;
 import com.example.androidrecepti.data.local.dao.NotificationDao;
 import androidx.room.TypeConverters;
+import androidx.annotation.NonNull;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 @TypeConverters(Converters.class)
 @Database(
         entities = {
@@ -78,7 +81,7 @@ import androidx.room.TypeConverters;
                 RecentlyCookedRecipeEntity.class,
                 NotificationEntity.class
         },
-        version = 1,
+        version = 2,
         exportSchema = false
 )
 
@@ -134,12 +137,41 @@ public abstract class AppDatabase extends RoomDatabase{
     public static synchronized AppDatabase getInstance(Context context) {
         if (instance == null) {
             instance = Room.databaseBuilder(
-                    context.getApplicationContext(),
-                    AppDatabase.class,
-                    "recepti_database"
-            ).build();
+                            context.getApplicationContext(),
+                            AppDatabase.class,
+                            "recepti_database"
+                    )
+                    .addMigrations(MIGRATION_1_2)
+                    .build();
         }
 
         return instance;
     }
+
+    private static final Migration MIGRATION_1_2 =
+            new Migration(1, 2) {
+
+                @Override
+                public void migrate(@NonNull SupportSQLiteDatabase db) {
+
+                    db.execSQL("ALTER TABLE ingredients " +
+                            "ADD COLUMN quantityOptional INTEGER NOT NULL DEFAULT 0");
+
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS " +
+                            "index_ratings_userId_recipeId " +
+                            "ON ratings (userId, recipeId)");
+
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS " +
+                            "index_favorites_userId_recipeId " +
+                            "ON favorites (userId, recipeId)");
+
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS " +
+                            "index_ingredient_allergens_ingredientId_allergenId " +
+                            "ON ingredient_allergens (ingredientId, allergenId)");
+
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS " +
+                            "index_recipe_steps_recipeId_stepNumber " +
+                            "ON recipe_steps (recipeId, stepNumber)");
+                }
+            };
 }
