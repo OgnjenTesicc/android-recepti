@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="profile_title">Moj profil</string>
+    <string name="profile_image">Profilna slika</string>
+    <string name="profile_region">Region</string>
+    <string name="profile_region_missing">Nije unet</string>
+    <string name="profile_bio">O meni</string>
+    <string name="profile_bio_missing">Biografija nije uneta</string>
+    <string name="profile_edit">Izmeni profil</string>
+    <string name="profile_change_password">Promeni lozinku</string>
+    <string name="profile_administration">Administracija</string>
+    <string name="profile_logout">Odjavi se</string>
+
+</resources>

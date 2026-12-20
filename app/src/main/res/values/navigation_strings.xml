@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="nav_home">Početna</string>
+    <string name="nav_search">Pretraga</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_lists">Liste</string>
+    <string name="nav_profile">Profil</string>
+
+</resources>
