@@ -1,29 +1,30 @@
-
 package com.example.androidrecepti.ui.home;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.example.androidrecepti.MainActivity;
 import com.example.androidrecepti.data.remote.auth.AuthService;
+import com.example.androidrecepti.data.remote.auth.FirebaseAuthCallback;
+import com.example.androidrecepti.data.remote.firestore.UserRoleCallback;
+import com.example.androidrecepti.data.sync.CatalogSyncService;
+import com.example.androidrecepti.data.sync.SyncCallback;
+import com.example.androidrecepti.domain.model.UserRole;
+import com.example.androidrecepti.ui.admin.AdminUsersActivity;
 import com.example.androidrecepti.ui.auth.ChangePasswordActivity;
 import com.example.androidrecepti.ui.profile.ProfileActivity;
-import android.util.Log;
-import com.example.androidrecepti.data.remote.auth.FirebaseAuthCallback;
-import android.view.View;
-import android.widget.Toast;
-import com.example.androidrecepti.domain.model.UserRole;
-import com.example.androidrecepti.data.remote.firestore.UserRoleCallback;
-import com.example.androidrecepti.ui.admin.AdminUsersActivity;
 
 public class HomeActivity extends AppCompatActivity {
 
     private AuthService authService;
-
     private Button adminButton;
 
     @Override
@@ -37,7 +38,8 @@ public class HomeActivity extends AppCompatActivity {
 
                     @Override
                     public void onSuccess() {
-                        Log.d("HomeActivity", "Public profile is available.");
+                        Log.d("HomeActivity",
+                                "Public profile is available.");
                     }
 
                     @Override
@@ -78,24 +80,29 @@ public class HomeActivity extends AppCompatActivity {
         layout.addView(logoutButton);
         layout.addView(adminButton);
 
-
-
         setContentView(layout);
 
         logoutButton.setOnClickListener(v -> logout());
 
         changePasswordButton.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, ChangePasswordActivity.class);
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    ChangePasswordActivity.class
+            );
+
             startActivity(intent);
         });
 
         profileButton.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    ProfileActivity.class
+            );
+
             startActivity(intent);
         });
 
         adminButton.setOnClickListener(v -> {
-
             Intent intent = new Intent(
                     HomeActivity.this,
                     AdminUsersActivity.class
@@ -104,6 +111,23 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        CatalogSyncService catalogSyncService =
+                new CatalogSyncService(this);
+
+        catalogSyncService.syncAllCatalogs(new SyncCallback() {
+
+            @Override
+            public void onSuccess() {
+                Log.d("CatalogSync", "All catalogs synchronized.");
+            }
+
+            @Override
+            public void onFailure(Exception exception) {
+                Log.e("CatalogSync",
+                        "Synchronization failed.",
+                        exception);
+            }
+        });
     }
 
     @Override
@@ -116,7 +140,6 @@ public class HomeActivity extends AppCompatActivity {
 
             @Override
             public void onSuccess(UserRole role) {
-
                 if (role == UserRole.ADMIN) {
                     adminButton.setVisibility(View.VISIBLE);
                 }
@@ -124,7 +147,6 @@ public class HomeActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Exception exception) {
-
                 adminButton.setVisibility(View.GONE);
             }
         });
@@ -134,8 +156,15 @@ public class HomeActivity extends AppCompatActivity {
 
         authService.logout();
 
-        Intent intent = new Intent(HomeActivity.this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Intent intent = new Intent(
+                HomeActivity.this,
+                MainActivity.class
+        );
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
 
         startActivity(intent);
         finish();

@@ -34,11 +34,11 @@ public class FirestoreUserManager {
         data.put("bio", user.getBio());
 
         DocumentReference userRef = firestore
-                .collection("users")
+                .collection(FirestoreCollections.USERS)
                 .document(user.getId());
 
         DocumentReference publicProfileRef = firestore
-                .collection("publicProfiles")
+                .collection(FirestoreCollections.PUBLIC_PROFILES)
                 .document(user.getId());
 
         WriteBatch batch = firestore.batch();
@@ -53,7 +53,7 @@ public class FirestoreUserManager {
 
     public void getUser(String userId, FirestoreUserCallback callback) {
 
-        firestore.collection("users")
+        firestore.collection(FirestoreCollections.USERS)
                 .document(userId)
                 .get()
                 .addOnSuccessListener(document -> {
@@ -95,10 +95,10 @@ public class FirestoreUserManager {
 
         WriteBatch batch = firestore.batch();
 
-        batch.delete(firestore.collection("users")
+        batch.delete(firestore.collection(FirestoreCollections.USERS)
                 .document(userId));
 
-        batch.delete(firestore.collection("publicProfiles")
+        batch.delete(firestore.collection(FirestoreCollections.PUBLIC_PROFILES)
                 .document(userId));
 
         batch.commit()
@@ -121,11 +121,11 @@ public class FirestoreUserManager {
         publicData.put("bio", bio);
 
         DocumentReference userRef = firestore
-                .collection("users")
+                .collection(FirestoreCollections.USERS)
                 .document(user.getId());
 
         DocumentReference publicProfileRef = firestore
-                .collection("publicProfiles")
+                .collection(FirestoreCollections.PUBLIC_PROFILES)
                 .document(user.getId());
 
         WriteBatch batch = firestore.batch();
@@ -154,7 +154,7 @@ public class FirestoreUserManager {
             String userId,
             FirestorePublicProfileCallback callback) {
 
-        firestore.collection("publicProfiles")
+        firestore.collection(FirestoreCollections.PUBLIC_PROFILES)
                 .document(userId)
                 .get()
                 .addOnSuccessListener(document -> {
@@ -193,11 +193,11 @@ public class FirestoreUserManager {
             FirebaseAuthCallback callback) {
 
         DocumentReference userRef = firestore
-                .collection("users")
+                .collection(FirestoreCollections.USERS)
                 .document(userId);
 
         DocumentReference publicProfileRef = firestore
-                .collection("publicProfiles")
+                .collection(FirestoreCollections.PUBLIC_PROFILES)
                 .document(userId);
 
         firestore.runTransaction(transaction -> {
@@ -238,7 +238,7 @@ public class FirestoreUserManager {
             String userId,
             FirebaseAuthCallback callback) {
 
-        firestore.collection("users")
+        firestore.collection(FirestoreCollections.USERS)
                 .document(userId)
                 .update("role", UserRole.ADMIN.name())
                 .addOnSuccessListener(result -> callback.onSuccess())
@@ -248,7 +248,7 @@ public class FirestoreUserManager {
     public void getPublicProfiles(
             FirestorePublicProfilesCallback callback) {
 
-        firestore.collection("publicProfiles")
+        firestore.collection(FirestoreCollections.PUBLIC_PROFILES)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
 
@@ -273,7 +273,7 @@ public class FirestoreUserManager {
             String userId,
             UserRoleCallback callback) {
 
-        firestore.collection("users")
+        firestore.collection(FirestoreCollections.USERS)
                 .document(userId)
                 .get(Source.SERVER)
                 .addOnSuccessListener(document -> {

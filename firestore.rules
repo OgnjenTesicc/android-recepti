@@ -16,12 +16,49 @@ service cloud.firestore {
              && request.auth.token.email_verified == true;
     }
 
-    function isAdmin() {
-      return isVerified()
-         && get(
-           /databases/$(database)/documents/users/$(request.auth.uid)
-         ).data.role == "ADMIN";
-    }
+function isAdmin() {
+  return isVerified()
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.role == "ADMIN";
+}
+
+// Kataloski podaci
+
+match /mealTypes/{typeId} {
+  allow read: if isVerified();
+  allow write: if false;
+}
+
+match /dishTypes/{typeId} {
+  allow read: if isVerified();
+  allow write: if false;
+}
+
+match /dietTypes/{typeId} {
+  allow read: if isVerified();
+  allow write: if false;
+}
+
+match /allergens/{allergenId} {
+  allow read: if isVerified();
+  allow write: if false;
+}
+
+match /ingredientCategories/{categoryId} {
+  allow read: if isVerified();
+  allow write: if false;
+}
+
+match /ingredients/{ingredientId} {
+  allow read: if isVerified();
+  allow write: if false;
+}
+
+match /ingredientAllergens/{relationId} {
+  allow read: if isVerified();
+  allow write: if false;
+}
 
     function publicProfileMatches(profile, user) {
       return profile.keys().hasOnly([

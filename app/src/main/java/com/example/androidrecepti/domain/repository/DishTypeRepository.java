@@ -1,16 +1,9 @@
 package com.example.androidrecepti.domain.repository;
 import com.example.androidrecepti.domain.model.DishType;
+import com.example.androidrecepti.domain.model.MealType;
+
 import java.util.List;
 
-public interface DishTypeRepository {
+public interface DishTypeRepository extends CatalogRepository<DishType>{
 
-    void insert(DishType dishType);
-
-    void update(DishType dishType);
-
-    void delete(DishType dishType);
-
-    DishType getById(String id);
-
-    List<DishType> getAll();
 }
