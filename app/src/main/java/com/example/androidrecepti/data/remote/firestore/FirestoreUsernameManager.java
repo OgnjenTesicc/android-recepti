@@ -25,7 +25,7 @@ public class FirestoreUsernameManager {
                 username.trim().toLowerCase(Locale.ROOT);
 
         DocumentReference reference = firestore
-                .collection("usernames")
+                .collection(FirestoreCollections.USERNAMES)
                 .document(normalizedUsername);
 
         firestore.runTransaction(transaction -> {
@@ -58,7 +58,7 @@ public class FirestoreUsernameManager {
         String normalizedUsername =
                 username.trim().toLowerCase(Locale.ROOT);
 
-        firestore.collection("usernames")
+        firestore.collection(FirestoreCollections.USERNAMES)
                 .document(normalizedUsername)
                 .get()
                 .addOnSuccessListener(document -> {
@@ -92,7 +92,7 @@ public class FirestoreUsernameManager {
                 username.trim().toLowerCase(Locale.ROOT);
 
         DocumentReference reference = firestore
-                .collection("usernames")
+                .collection(FirestoreCollections.USERNAMES)
                 .document(normalizedUsername);
 
         firestore.runTransaction(transaction -> {
