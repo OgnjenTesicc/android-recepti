@@ -10,7 +10,9 @@ import java.util.Map;
 import com.google.firebase.firestore.WriteBatch;
 import com.google.firebase.firestore.DocumentReference;
 import com.example.androidrecepti.domain.model.PublicProfile;
-
+import java.util.List;
+import java.util.ArrayList;
+import com.google.firebase.firestore.Source;
 public class FirestoreUserManager {
 
     private final FirebaseFirestore firestore;
@@ -232,4 +234,66 @@ public class FirestoreUserManager {
                 .addOnFailureListener(callback::onFailure);
     }
 
+    public void promoteToAdmin(
+            String userId,
+            FirebaseAuthCallback callback) {
+
+        firestore.collection("users")
+                .document(userId)
+                .update("role", UserRole.ADMIN.name())
+                .addOnSuccessListener(result -> callback.onSuccess())
+                .addOnFailureListener(callback::onFailure);
+    }
+
+    public void getPublicProfiles(
+            FirestorePublicProfilesCallback callback) {
+
+        firestore.collection("publicProfiles")
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+
+                    List<PublicProfile> profiles = new ArrayList<>();
+
+                    for (DocumentSnapshot document : querySnapshot) {
+
+                        PublicProfile profile =
+                                document.toObject(PublicProfile.class);
+
+                        if (profile != null) {
+                            profiles.add(profile);
+                        }
+                    }
+
+                    callback.onSuccess(profiles);
+                })
+                .addOnFailureListener(callback::onFailure);
+    }
+
+    public void getUserRole(
+            String userId,
+            UserRoleCallback callback) {
+
+        firestore.collection("users")
+                .document(userId)
+                .get(Source.SERVER)
+                .addOnSuccessListener(document -> {
+
+                    if (!document.exists()) {
+                        callback.onFailure(
+                                new Exception("Korisnik nije pronađen.")
+                        );
+                        return;
+                    }
+
+                    try {
+                        String role = document.getString("role");
+
+                        callback.onSuccess(UserRole.valueOf(role));
+
+                    } catch (Exception e) {
+                        callback.onFailure(e);
+                    }
+                })
+                .addOnFailureListener(callback::onFailure);
+    }
 }

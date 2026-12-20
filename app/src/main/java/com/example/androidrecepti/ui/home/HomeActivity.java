@@ -14,10 +14,17 @@ import com.example.androidrecepti.ui.auth.ChangePasswordActivity;
 import com.example.androidrecepti.ui.profile.ProfileActivity;
 import android.util.Log;
 import com.example.androidrecepti.data.remote.auth.FirebaseAuthCallback;
+import android.view.View;
+import android.widget.Toast;
+import com.example.androidrecepti.domain.model.UserRole;
+import com.example.androidrecepti.data.remote.firestore.UserRoleCallback;
+import com.example.androidrecepti.ui.admin.AdminUsersActivity;
 
 public class HomeActivity extends AppCompatActivity {
 
     private AuthService authService;
+
+    private Button adminButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,10 +68,17 @@ public class HomeActivity extends AppCompatActivity {
         Button profileButton = new Button(this);
         profileButton.setText("Moj profil");
 
+        adminButton = new Button(this);
+        adminButton.setText("Administracija");
+        adminButton.setVisibility(View.GONE);
+
         layout.addView(textView);
         layout.addView(profileButton);
         layout.addView(changePasswordButton);
         layout.addView(logoutButton);
+        layout.addView(adminButton);
+
+
 
         setContentView(layout);
 
@@ -78,6 +92,41 @@ public class HomeActivity extends AppCompatActivity {
         profileButton.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
             startActivity(intent);
+        });
+
+        adminButton.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    AdminUsersActivity.class
+            );
+
+            startActivity(intent);
+        });
+
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        adminButton.setVisibility(View.GONE);
+
+        authService.getCurrentUserRole(new UserRoleCallback() {
+
+            @Override
+            public void onSuccess(UserRole role) {
+
+                if (role == UserRole.ADMIN) {
+                    adminButton.setVisibility(View.VISIBLE);
+                }
+            }
+
+            @Override
+            public void onFailure(Exception exception) {
+
+                adminButton.setVisibility(View.GONE);
+            }
         });
     }
 

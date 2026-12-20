@@ -16,6 +16,13 @@ service cloud.firestore {
              && request.auth.token.email_verified == true;
     }
 
+    function isAdmin() {
+      return isVerified()
+         && get(
+           /databases/$(database)/documents/users/$(request.auth.uid)
+         ).data.role == "ADMIN";
+    }
+
     function publicProfileMatches(profile, user) {
       return profile.keys().hasOnly([
                "id", "username", "profileImageUrl", "region", "bio"
@@ -63,6 +70,13 @@ service cloud.firestore {
                       request.resource.data
                     );
 
+      allow update: if isAdmin()
+              && request.auth.uid != userId
+              && resource.data.role == "USER"
+              && request.resource.data.role == "ADMIN"
+              && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly(["role"]);
+
       allow delete: if isOwner(userId)
                     && !existsAfter(
                       /databases/$(database)/documents/publicProfiles/$(userId)
@@ -74,7 +88,7 @@ service cloud.firestore {
 
       allow get: if isVerified();
 
-      allow list: if false;
+      allow list: if isAdmin();
 
       allow create, update: if isOwner(userId)
                            && (isVerified() || !exists(
