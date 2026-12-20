@@ -1,0 +1,68 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Korisnicki profili
+    match /users/{userId} {
+
+      // Korisnik moze da cita samo svoj profil
+      allow get: if request.auth != null
+                 && request.auth.uid == userId;
+
+      // Nije dozvoljeno listanje svih korisnika
+      allow list: if false;
+
+      // Novi profil moze da se kreira samo za
+      // trenutno prijavljenog korisnika i sa USER ulogom
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.id == userId
+                    && request.resource.data.role == "USER"
+                    && request.resource.data.keys().hasAll([
+                      "id",
+                      "username",
+                      "email",
+                      "role",
+                      "profileImageUrl",
+                      "region",
+                      "bio"
+                    ]);
+
+      // Korisnik moze da menja svoj profil,
+      // ali ne moze da promeni ID, korisnicko ime ili ulogu
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.id == resource.data.id
+                    && request.resource.data.username == resource.data.username
+                    && request.resource.data.role == resource.data.role;
+
+      // Korisnik moze da obrise samo svoj profil
+      allow delete: if request.auth != null
+                    && request.auth.uid == userId;
+    }
+
+    // Rezervisana korisnicka imena
+    match /usernames/{username} {
+
+      // Potrebno za pronalazenje email adrese
+      // prilikom prijave korisnickim imenom
+      allow get: if true;
+
+      // Nije dozvoljeno listanje svih korisnickih imena
+      allow list: if false;
+
+      // Rezervacija samo od strane vlasnika Firebase naloga
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+
+      // Nije dozvoljeno menjanje postojece rezervacije
+      allow update: if false;
+
+      // Samo vlasnik moze da oslobodi korisnicko ime
+      allow delete: if request.auth != null
+                    && resource.data.userId == request.auth.uid;
+    }
+  }
+}
