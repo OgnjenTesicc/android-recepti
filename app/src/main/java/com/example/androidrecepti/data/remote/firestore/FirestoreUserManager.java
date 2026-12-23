@@ -13,6 +13,8 @@ import com.example.androidrecepti.domain.model.PublicProfile;
 import java.util.List;
 import java.util.ArrayList;
 import com.google.firebase.firestore.Source;
+import com.google.firebase.firestore.Query;
+import com.google.android.gms.tasks.Task;
 public class FirestoreUserManager {
 
     private final FirebaseFirestore firestore;
@@ -267,6 +269,57 @@ public class FirestoreUserManager {
                     callback.onSuccess(profiles);
                 })
                 .addOnFailureListener(callback::onFailure);
+    }
+
+    public static final int PUBLIC_PROFILE_PAGE_SIZE = 20;
+
+    public static final class PublicProfilePage {
+        private final List<PublicProfile> profiles;
+        private final DocumentSnapshot lastDocument;
+        private final boolean hasMore;
+
+        private PublicProfilePage(List<PublicProfile> profiles,
+                                  DocumentSnapshot lastDocument, boolean hasMore) {
+            this.profiles = profiles;
+            this.lastDocument = lastDocument;
+            this.hasMore = hasMore;
+        }
+
+        public List<PublicProfile> getProfiles() {
+            return new ArrayList<>(profiles);
+        }
+
+        public boolean hasMore() {
+            return hasMore;
+        }
+    }
+
+    // Public directory only: bounded reads of public data, not private users.
+    public Task<PublicProfilePage> getPublicProfilesPage(PublicProfilePage previousPage) {
+        Query query = firestore.collection(FirestoreCollections.PUBLIC_PROFILES)
+                .orderBy("username")
+                .limit(PUBLIC_PROFILE_PAGE_SIZE);
+
+        if (previousPage != null && previousPage.lastDocument != null) {
+            query = query.startAfter(previousPage.lastDocument);
+        }
+
+        return query.get(Source.SERVER).continueWith(task -> {
+            com.google.firebase.firestore.QuerySnapshot snapshot = task.getResult();
+            List<PublicProfile> profiles = new ArrayList<>();
+
+            for (DocumentSnapshot document : snapshot.getDocuments()) {
+                PublicProfile profile = document.toObject(PublicProfile.class);
+                if (profile != null && document.getId().equals(profile.getId())
+                        && profile.getUsername() != null && !profile.getUsername().isEmpty()) {
+                    profiles.add(profile);
+                }
+            }
+
+            int size = snapshot.size();
+            DocumentSnapshot last = size == 0 ? null : snapshot.getDocuments().get(size - 1);
+            return new PublicProfilePage(profiles, last, size == PUBLIC_PROFILE_PAGE_SIZE);
+        });
     }
 
     public void getUserRole(

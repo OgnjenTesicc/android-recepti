@@ -144,7 +144,10 @@ match /ingredientAllergens/{relationId} {
 
       allow get: if isVerified();
 
-      allow list: if isAdmin();
+      allow list: if isAdmin()
+              || (isVerified()
+                  && request.query.limit != null
+                  && request.query.limit <= 20);
 
       allow create, update: if isOwner(userId)
                            && (isVerified() || !exists(

@@ -25,4 +25,11 @@
     <string name="profile_image_cancel">Otkaži</string>
 
     <string name="profile_image_processing">Obrada profilne slike</string>
+    <string name="public_profiles_title">Drugi korisnici</string>
+    <string name="public_profiles_back">Nazad</string>
+    <string name="public_profiles_load_more">Učitaj još</string>
+    <string name="public_profiles_empty">Nema drugih korisnika za prikaz.</string>
+    <string name="public_profiles_load_failed">Korisnici nisu mogli da se učitaju.</string>
+    <string name="public_profiles_retry">Pokušaj ponovo</string>
+    <string name="public_profile_load_failed">Korisnički profil nije mogao da se učita.</string>
 </resources>

@@ -89,6 +89,11 @@ public class ProfileFragment extends Fragment {
 
         updateImageButtons(view);
 
+        view.findViewById(R.id.otherProfilesButton)
+                .setOnClickListener(v ->
+                        startActivity(new Intent(requireContext(), UserProfilesActivity.class))
+                );
+
         view.findViewById(R.id.editProfileButton)
                 .setOnClickListener(v ->
                         startActivity(new Intent(
