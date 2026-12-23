@@ -35,6 +35,10 @@ are the starting point for implementation.
 | profileImages | Compressed profile image |
 
 Private user data must not be exposed through public profiles.
+Region and biography are strings; region has a maximum of 80 characters
+and biography 500. Region may be empty during registration but is
+required when saving a profile edit. Biography is optional. Client
+validation and Firestore Rules must enforce these constraints.
 
 Profile images are stored in profileImages/{userId} as a single
 Firestore bytes field named image. The Android client encodes a JPEG

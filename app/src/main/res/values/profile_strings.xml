@@ -35,4 +35,17 @@
     <string name="profile_recipe_count">Broj objavljenih recepata</string>
     <string name="profile_recipe_count_loading">Učitavanje…</string>
     <string name="profile_recipe_count_unavailable">Nije dostupno</string>
+    <string name="public_profile_title">Korisnički profil</string>
+    <string name="edit_profile_title">Izmena profila</string>
+    <string name="edit_profile_username">Korisničko ime</string>
+    <string name="edit_profile_username_locked">Korisničko ime nije moguće menjati.</string>
+    <string name="edit_profile_region_hint">Region (obavezno)</string>
+    <string name="edit_profile_bio_hint">Biografija (opciono)</string>
+    <string name="edit_profile_save">Sačuvaj izmene</string>
+    <string name="edit_profile_region_invalid">Unesite region u jednom redu (najviše 80 znakova).</string>
+    <string name="edit_profile_bio_invalid">Biografija može imati najviše 500 znakova.</string>
+    <string name="edit_profile_load_failed">Podaci profila nisu mogli da se učitaju.</string>
+    <string name="edit_profile_save_failed">Izmene profila nisu sačuvane. Pokušajte ponovo.</string>
+    <string name="edit_profile_saved">Profil je uspešno izmenjen.</string>
+    <string name="edit_profile_cache_failed">Profil je sačuvan na serveru, ali lokalno čuvanje nije uspelo.</string>
 </resources>

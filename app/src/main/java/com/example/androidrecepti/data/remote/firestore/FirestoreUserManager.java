@@ -3,6 +3,7 @@ package com.example.androidrecepti.data.remote.firestore;
 import com.example.androidrecepti.data.remote.auth.FirebaseAuthCallback;
 import com.example.androidrecepti.domain.model.User;
 import com.example.androidrecepti.domain.model.UserRole;
+import com.example.androidrecepti.domain.validation.ProfilePolicy;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.DocumentSnapshot;
 import java.util.HashMap;
@@ -113,6 +114,15 @@ public class FirestoreUserManager {
             String region,
             String bio,
             FirebaseAuthCallback callback) {
+
+        if (!ProfilePolicy.isValidRegion(region, true)
+                || !ProfilePolicy.isValidBio(bio)) {
+            callback.onFailure(new IllegalArgumentException("Neispravni podaci profila."));
+            return;
+        }
+
+        region = ProfilePolicy.normalize(region);
+        bio = ProfilePolicy.normalize(bio);
 
         Map<String, Object> updates = new HashMap<>();
         updates.put("region", region);

@@ -1,56 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Izmena profila"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="24dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Region" />
-
-        <EditText
-            android:id="@+id/editRegionEditText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Unesite region"
-            android:inputType="textCapWords" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="O meni"
-            android:layout_marginTop="16dp" />
-
-        <EditText
-            android:id="@+id/editBioEditText"
-            android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:gravity="top"
-            android:hint="Napišite nešto o sebi"
-            android:inputType="textMultiLine"
-            android:padding="12dp" />
-
-        <Button
-            android:id="@+id/saveProfileButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Sačuvaj izmene"
-            android:layout_marginTop="24dp" />
-
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/editProfileRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/editProfileBackButton" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/public_profiles_back"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_profile_title" android:textColor="?attr/colorOnSurface" android:textSize="26sp" android:textStyle="bold" android:layout_marginBottom="16dp"/>
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_profile_username" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/editUsernameValue" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_profile_username_locked" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:layout_marginBottom="18dp"/>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/editRegionLayout" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:hint="@string/edit_profile_region_hint" app:counterEnabled="true" app:counterMaxLength="80">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/editRegionEditText" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:maxLines="1" android:singleLine="true"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/editBioLayout" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:hint="@string/edit_profile_bio_hint" app:counterEnabled="true" app:counterMaxLength="500">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/editBioEditText" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textMultiLine|textCapSentences" android:gravity="top" android:minLines="4" android:maxLines="8"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <ProgressBar android:id="@+id/editProfileProgress" style="?android:attr/progressBarStyleSmall" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:visibility="gone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/saveProfileButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_profile_save" android:enabled="false"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-
 </ScrollView>

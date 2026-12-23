@@ -164,7 +164,7 @@ public class PublicProfileActivity extends AppCompatActivity {
 
     private void loadImage(int request) {
         ImageView image = findViewById(R.id.publicProfileImageView);
-        image.setImageResource(android.R.drawable.ic_menu_myplaces);
+        image.setImageResource(R.drawable.ic_profile_avatar);
 
         imageManager.getImage(userId)
                 .addOnSuccessListener(bytes -> {

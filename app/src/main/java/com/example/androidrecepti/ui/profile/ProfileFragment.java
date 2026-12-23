@@ -298,7 +298,7 @@ public class ProfileFragment extends Fragment {
         ImageView imageView = view.findViewById(R.id.profileImageView);
 
         if (bitmap == null) {
-            imageView.setImageResource(android.R.drawable.ic_menu_myplaces);
+            imageView.setImageResource(R.drawable.ic_profile_avatar);
         } else {
             imageView.setImageBitmap(bitmap);
         }
