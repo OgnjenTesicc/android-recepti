@@ -13,6 +13,7 @@ import com.example.androidrecepti.data.remote.firestore.UsernameEmailCallback;
 import com.example.androidrecepti.domain.model.User;
 import com.example.androidrecepti.domain.model.UserRole;
 import com.example.androidrecepti.domain.repository.UserRepository;
+import com.example.androidrecepti.domain.validation.PasswordPolicy;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -71,10 +72,10 @@ public class AuthService {
                 return;
             }
 
-            if (!isValidPassword(password)) {
+            if (!PasswordPolicy.isValid(password)) {
                 mainHandler.post(() ->
                         callback.onFailure(
-                                new Exception("Lozinka mora imati najmanje 8 karaktera, jedno veliko slovo, jedno malo slovo i jedan broj.")
+                                new Exception(PasswordPolicy.REQUIREMENTS)
                         )
                 );
                 return;
@@ -343,35 +344,6 @@ public class AuthService {
                 .matches();
     }
 
-    private boolean isValidPassword(String password) {
-
-        if (password == null || password.length() < 8) {
-            return false;
-        }
-
-        boolean hasUppercase = false;
-        boolean hasLowercase = false;
-        boolean hasDigit = false;
-
-        for (int i = 0; i < password.length(); i++) {
-
-            char character = password.charAt(i);
-
-            if (Character.isUpperCase(character)) {
-                hasUppercase = true;
-            }
-
-            if (Character.isLowerCase(character)) {
-                hasLowercase = true;
-            }
-
-            if (Character.isDigit(character)) {
-                hasDigit = true;
-            }
-        }
-
-        return hasUppercase && hasLowercase && hasDigit;
-    }
 
     public void login(String usernameOrEmail, String password,
                       FirebaseAuthCallback callback) {
@@ -538,8 +510,27 @@ public class AuthService {
         firebaseAuthManager.resetPassword(email, callback);
     }
 
-    public void changePassword(String newPassword, FirebaseAuthCallback callback) {
-        firebaseAuthManager.changePassword(newPassword, callback);
+    public void changePassword(
+            String currentPassword,
+            String newPassword,
+            FirebaseAuthCallback callback
+    ) {
+        if (currentPassword == null || currentPassword.isEmpty()) {
+            callback.onFailure(new Exception("Unesite trenutnu lozinku."));
+            return;
+        }
+
+        if (!PasswordPolicy.isValid(newPassword)) {
+            callback.onFailure(new Exception(PasswordPolicy.REQUIREMENTS));
+            return;
+        }
+
+        if (currentPassword.equals(newPassword)) {
+            callback.onFailure(new Exception("Nova lozinka mora biti različita od trenutne."));
+            return;
+        }
+
+        firebaseAuthManager.changePassword(currentPassword, newPassword, callback);
     }
 
     public void sendEmailVerification(FirebaseAuthCallback callback) {
