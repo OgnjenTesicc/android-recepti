@@ -24,9 +24,32 @@
             android:id="@+id/profileImageView"
             android:layout_width="100dp"
             android:layout_height="100dp"
+            android:scaleType="centerCrop"
             android:src="@android:drawable/ic_menu_myplaces"
             android:contentDescription="@string/profile_image"
             android:layout_marginBottom="16dp" />
+
+        <ProgressBar
+            android:id="@+id/profileImageProgress"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/profile_image_processing"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/changeProfileImageButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_image_change" />
+
+        <Button
+            android:id="@+id/removeProfileImageButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:layout_marginBottom="16dp"
+            android:text="@string/profile_image_remove" />
 
         <TextView
             android:id="@+id/profileUsernameTextView"

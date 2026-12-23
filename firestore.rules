@@ -120,6 +120,25 @@ match /ingredientAllergens/{relationId} {
                     );
     }
 
+    // Profilne fotografije
+    match /profileImages/{userId} {
+
+      allow get: if isVerified();
+
+      allow list: if false;
+
+      allow create, update: if isOwner(userId)
+                            && isVerified()
+                            && request.resource.data.keys()
+                               .hasOnly(["image"])
+                            && request.resource.data.image is bytes
+                            && request.resource.data.image.size() > 0
+                            && request.resource.data.image.size() <= 131072;
+
+      allow delete: if isOwner(userId)
+                    && isVerified();
+    }
+
     // Javni korisnicki profili
     match /publicProfiles/{userId} {
 

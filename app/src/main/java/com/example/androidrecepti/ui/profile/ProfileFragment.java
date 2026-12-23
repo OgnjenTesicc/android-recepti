@@ -1,12 +1,22 @@
 package com.example.androidrecepti.ui.profile;
 
 import android.content.Intent;
+import android.content.ContentResolver;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -15,6 +25,7 @@ import com.example.androidrecepti.MainActivity;
 import com.example.androidrecepti.R;
 import com.example.androidrecepti.data.remote.auth.AuthService;
 import com.example.androidrecepti.data.remote.firestore.FirestoreUserCallback;
+import com.example.androidrecepti.data.remote.firestore.FirestoreProfileImageManager;
 import com.example.androidrecepti.data.remote.firestore.FirestoreUserManager;
 import com.example.androidrecepti.data.remote.firestore.UserRoleCallback;
 import com.example.androidrecepti.domain.model.User;
@@ -24,10 +35,24 @@ import com.example.androidrecepti.ui.auth.ChangePasswordActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class ProfileFragment extends Fragment {
 
     private AuthService authService;
     private FirestoreUserManager firestoreUserManager;
+    private FirestoreProfileImageManager imageManager;
+
+    private final ExecutorService imageExecutor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ActivityResultLauncher<String> imagePicker =
+            registerForActivityResult(new ActivityResultContracts.GetContent(),
+                    this::onImageSelected);
+
+    private boolean imageBusy;
+    private boolean hasImage;
+    private int imageRequest;
 
     public ProfileFragment() {
         super(R.layout.fragment_profile);
@@ -45,6 +70,24 @@ public class ProfileFragment extends Fragment {
         );
 
         firestoreUserManager = new FirestoreUserManager();
+        imageManager = new FirestoreProfileImageManager();
+
+        view.findViewById(R.id.changeProfileImageButton)
+                .setOnClickListener(v -> {
+                    if (!imageBusy) {
+                        imagePicker.launch("image/*");
+                    }
+                });
+
+        view.findViewById(R.id.removeProfileImageButton)
+                .setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+                        .setMessage(R.string.profile_image_remove_confirm)
+                        .setPositiveButton(R.string.profile_image_confirm,
+                                (dialog, which) -> removeProfileImage())
+                        .setNegativeButton(R.string.profile_image_cancel, null)
+                        .show());
+
+        updateImageButtons(view);
 
         view.findViewById(R.id.editProfileButton)
                 .setOnClickListener(v ->
@@ -83,7 +126,176 @@ public class ProfileFragment extends Fragment {
         if (view != null) {
             loadProfile(view);
             loadUserRole(view);
+            if (!imageBusy) {
+                loadProfileImage(view);
+            }
         }
+    }
+
+    private void loadProfileImage(View view) {
+        String userId = currentUserId();
+        if (userId == null) {
+            return;
+        }
+
+        int request = ++imageRequest;
+        imageManager.getImage(userId)
+                .addOnSuccessListener(bytes -> {
+                    if (!isImageRequestCurrent(view, userId, request)) {
+                        return;
+                    }
+
+                    hasImage = bytes != null;
+                    Bitmap bitmap = ProfileImageProcessor.decodeStoredImage(bytes);
+                    showImage(view, bitmap);
+                    updateImageButtons(view);
+
+                    if (bytes != null && bitmap == null) {
+                        Toast.makeText(requireContext(), R.string.profile_image_load_failed,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(exception -> {
+                    if (isImageRequestCurrent(view, userId, request)) {
+                        Log.w("ProfileFragment", "Profile image load failed", exception);
+                        Toast.makeText(requireContext(), R.string.profile_image_load_failed,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void onImageSelected(Uri uri) {
+        View view = getView();
+        String userId = currentUserId();
+        if (uri == null || view == null || userId == null || imageBusy) {
+            return;
+        }
+
+        int request = ++imageRequest;
+        imageBusy = true;
+        updateImageButtons(view);
+
+        ContentResolver resolver = requireContext().getApplicationContext().getContentResolver();
+
+        imageExecutor.execute(() -> {
+            try {
+                byte[] bytes = ProfileImageProcessor.compress(resolver, uri);
+                Bitmap preview = ProfileImageProcessor.decodeStoredImage(bytes);
+                if (preview == null) {
+                    throw new IllegalStateException("Invalid compressed image.");
+                }
+
+                mainHandler.post(() -> {
+                    if (!isImageRequestCurrent(view, userId, request)) {
+                        preview.recycle();
+                        return;
+                    }
+
+                    imageManager.saveImage(userId, bytes)
+                            .addOnSuccessListener(unused -> {
+                                if (!isImageRequestCurrent(view, userId, request)) {
+                                    preview.recycle();
+                                    return;
+                                }
+                                hasImage = true;
+                                imageBusy = false;
+                                showImage(view, preview);
+                                updateImageButtons(view);
+                                Toast.makeText(requireContext(), R.string.profile_image_saved,
+                                        Toast.LENGTH_SHORT).show();
+                            })
+                            .addOnFailureListener(exception -> {
+                                preview.recycle();
+                                imageOperationFailed(view, userId, request,
+                                        R.string.profile_image_save_failed, exception);
+                            });
+                });
+            } catch (Exception exception) {
+                mainHandler.post(() -> imageOperationFailed(view, userId, request,
+                        R.string.profile_image_invalid, exception));
+            }
+        });
+    }
+
+    private void removeProfileImage() {
+        View view = getView();
+        String userId = currentUserId();
+
+        if (view == null || userId == null || imageBusy || !hasImage) {
+            return;
+        }
+
+        int request = ++imageRequest;
+        imageBusy = true;
+        updateImageButtons(view);
+
+        imageManager.removeImage(userId)
+                .addOnSuccessListener(unused -> {
+                    if (!isImageRequestCurrent(view, userId, request)) {
+                        return;
+                    }
+                    hasImage = false;
+                    imageBusy = false;
+                    showImage(view, null);
+                    updateImageButtons(view);
+                    Toast.makeText(requireContext(), R.string.profile_image_removed,
+                            Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(exception -> imageOperationFailed(
+                        view, userId, request, R.string.profile_image_remove_failed, exception));
+    }
+
+    private void imageOperationFailed(View view, String userId, int request,
+                                      int messageId, Exception exception) {
+        if (!isImageRequestCurrent(view, userId, request)) {
+            return;
+        }
+
+        imageBusy = false;
+        updateImageButtons(view);
+        Log.w("ProfileFragment", "Profile image operation failed", exception);
+        Toast.makeText(requireContext(), messageId, Toast.LENGTH_LONG).show();
+        loadProfileImage(view);
+    }
+
+    private void showImage(View view, Bitmap bitmap) {
+        ImageView imageView = view.findViewById(R.id.profileImageView);
+
+        if (bitmap == null) {
+            imageView.setImageResource(android.R.drawable.ic_menu_myplaces);
+        } else {
+            imageView.setImageBitmap(bitmap);
+        }
+    }
+
+    private void updateImageButtons(View view) {
+        view.findViewById(R.id.profileImageProgress).setVisibility(imageBusy ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.changeProfileImageButton).setEnabled(!imageBusy);
+        view.findViewById(R.id.removeProfileImageButton).setEnabled(!imageBusy && hasImage);
+    }
+
+    private String currentUserId() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        return user != null && user.isEmailVerified() ? user.getUid() : null;
+    }
+
+    private boolean isImageRequestCurrent(View view, String userId, int request) {
+        return getView() == view && request == imageRequest
+                && userId.equals(currentUserId());
+    }
+
+    @Override
+    public void onDestroyView() {
+        ++imageRequest;
+        imageBusy = false;
+        hasImage = false;
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        imageExecutor.shutdownNow();
+        super.onDestroy();
     }
 
     private void loadProfile(View view) {
