@@ -188,5 +188,12 @@ match /ingredientAllergens/{relationId} {
       allow delete: if isSignedIn()
                     && resource.data.userId == request.auth.uid;
     }
+
+    // Objavljeni recepti
+    match /recipes/{recipeId} {
+      allow read: if isVerified();
+      allow write: if false;
+    }
+
   }
 }

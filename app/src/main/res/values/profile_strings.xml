@@ -32,4 +32,7 @@
     <string name="public_profiles_load_failed">Korisnici nisu mogli da se učitaju.</string>
     <string name="public_profiles_retry">Pokušaj ponovo</string>
     <string name="public_profile_load_failed">Korisnički profil nije mogao da se učita.</string>
+    <string name="profile_recipe_count">Broj objavljenih recepata</string>
+    <string name="profile_recipe_count_loading">Učitavanje…</string>
+    <string name="profile_recipe_count_unavailable">Nije dostupno</string>
 </resources>

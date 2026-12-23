@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.androidrecepti.R;
 import com.example.androidrecepti.data.remote.firestore.FirestoreProfileImageManager;
+import com.example.androidrecepti.data.remote.firestore.FirestoreRecipeCountManager;
 import com.example.androidrecepti.data.remote.firestore.FirestorePublicProfileCallback;
 import com.example.androidrecepti.data.remote.firestore.FirestoreUserManager;
 import com.example.androidrecepti.domain.model.PublicProfile;
@@ -29,6 +30,7 @@ public class PublicProfileActivity extends AppCompatActivity {
 
     private final FirestoreUserManager userManager = new FirestoreUserManager();
     private final FirestoreProfileImageManager imageManager = new FirestoreProfileImageManager();
+    private final FirestoreRecipeCountManager recipeCountManager = new FirestoreRecipeCountManager();
 
     private String userId;
     private String viewerId;
@@ -127,6 +129,7 @@ public class PublicProfileActivity extends AppCompatActivity {
                 findViewById(R.id.publicProfileProgress).setVisibility(View.GONE);
                 findViewById(R.id.publicProfileContent).setVisibility(View.VISIBLE);
                 loadImage(request);
+                loadRecipeCount(request);
             }
 
             @Override
@@ -140,6 +143,23 @@ public class PublicProfileActivity extends AppCompatActivity {
 
     private String valueOrDefault(String value, int resource) {
         return value == null || value.trim().isEmpty() ? getString(resource) : value;
+    }
+
+    private void loadRecipeCount(int request) {
+        TextView countView = findViewById(R.id.publicRecipeCountTextView);
+        countView.setText(R.string.profile_recipe_count_loading);
+
+        recipeCountManager.countPublishedByAuthor(userId)
+                .addOnSuccessListener(count -> {
+                    if (isCurrent(request)) {
+                        countView.setText(String.valueOf(count));
+                    }
+                })
+                .addOnFailureListener(exception -> {
+                    if (isCurrent(request)) {
+                        countView.setText(R.string.profile_recipe_count_unavailable);
+                    }
+                });
     }
 
     private void loadImage(int request) {

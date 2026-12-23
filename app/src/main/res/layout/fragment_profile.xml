@@ -94,6 +94,20 @@
             android:textSize="16sp"
             android:layout_marginBottom="24dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_recipe_count"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/profileRecipeCountTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_recipe_count_loading"
+            android:textSize="16sp"
+            android:layout_marginBottom="24dp" />
+
         <Button
             android:id="@+id/otherProfilesButton"
             android:layout_width="match_parent"

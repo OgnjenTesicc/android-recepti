@@ -26,6 +26,7 @@ import com.example.androidrecepti.R;
 import com.example.androidrecepti.data.remote.auth.AuthService;
 import com.example.androidrecepti.data.remote.firestore.FirestoreUserCallback;
 import com.example.androidrecepti.data.remote.firestore.FirestoreProfileImageManager;
+import com.example.androidrecepti.data.remote.firestore.FirestoreRecipeCountManager;
 import com.example.androidrecepti.data.remote.firestore.FirestoreUserManager;
 import com.example.androidrecepti.data.remote.firestore.UserRoleCallback;
 import com.example.androidrecepti.domain.model.User;
@@ -43,6 +44,8 @@ public class ProfileFragment extends Fragment {
     private AuthService authService;
     private FirestoreUserManager firestoreUserManager;
     private FirestoreProfileImageManager imageManager;
+    private FirestoreRecipeCountManager recipeCountManager;
+    private int recipeCountRequest;
 
     private final ExecutorService imageExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -71,6 +74,7 @@ public class ProfileFragment extends Fragment {
 
         firestoreUserManager = new FirestoreUserManager();
         imageManager = new FirestoreProfileImageManager();
+        recipeCountManager = new FirestoreRecipeCountManager();
 
         view.findViewById(R.id.changeProfileImageButton)
                 .setOnClickListener(v -> {
@@ -131,10 +135,37 @@ public class ProfileFragment extends Fragment {
         if (view != null) {
             loadProfile(view);
             loadUserRole(view);
+            loadRecipeCount(view);
             if (!imageBusy) {
                 loadProfileImage(view);
             }
         }
+    }
+
+    private void loadRecipeCount(View view) {
+        String userId = currentUserId();
+        if (userId == null) {
+            return;
+        }
+
+        int request = ++recipeCountRequest;
+        TextView countView = view.findViewById(R.id.profileRecipeCountTextView);
+        countView.setText(R.string.profile_recipe_count_loading);
+
+        recipeCountManager.countPublishedByAuthor(userId)
+                .addOnSuccessListener(count -> {
+                    if (getView() == view && request == recipeCountRequest
+                            && userId.equals(currentUserId())) {
+                        countView.setText(String.valueOf(count));
+                    }
+                })
+                .addOnFailureListener(exception -> {
+                    if (getView() == view && request == recipeCountRequest
+                            && userId.equals(currentUserId())) {
+                        Log.w("ProfileFragment", "Recipe count load failed", exception);
+                        countView.setText(R.string.profile_recipe_count_unavailable);
+                    }
+                });
     }
 
     private void loadProfileImage(View view) {
@@ -292,6 +323,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onDestroyView() {
         ++imageRequest;
+        ++recipeCountRequest;
         imageBusy = false;
         hasImage = false;
         super.onDestroyView();
