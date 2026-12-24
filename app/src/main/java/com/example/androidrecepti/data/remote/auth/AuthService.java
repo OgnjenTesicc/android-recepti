@@ -14,6 +14,7 @@ import com.example.androidrecepti.domain.model.User;
 import com.example.androidrecepti.domain.model.UserRole;
 import com.example.androidrecepti.domain.repository.UserRepository;
 import com.example.androidrecepti.domain.validation.PasswordPolicy;
+import com.example.androidrecepti.domain.validation.ProfilePolicy;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -53,6 +54,8 @@ public class AuthService {
 
             String cleanUsername = username == null ? null : username.trim();
             String cleanEmail = email == null ? null : email.trim();
+            String cleanRegion = ProfilePolicy.normalize(region);
+            String cleanBio = ProfilePolicy.normalize(bio);
 
             if (!isValidUsername(cleanUsername)) {
                 mainHandler.post(() ->
@@ -78,6 +81,18 @@ public class AuthService {
                                 new Exception(PasswordPolicy.REQUIREMENTS)
                         )
                 );
+                return;
+            }
+
+            if (!ProfilePolicy.isValidRegion(cleanRegion, false)) {
+                mainHandler.post(() -> callback.onFailure(
+                        new Exception("Region može sadržati najviše 80 znakova u jednom redu.")));
+                return;
+            }
+
+            if (!ProfilePolicy.isValidBio(cleanBio)) {
+                mainHandler.post(() -> callback.onFailure(
+                        new Exception("Biografija može sadržati najviše 500 znakova.")));
                 return;
             }
 
@@ -125,8 +140,8 @@ public class AuthService {
                                                                     cleanEmail,
                                                                     UserRole.USER,
                                                                     null,
-                                                                    region,
-                                                                    bio
+                                                                    cleanRegion,
+                                                                    cleanBio
                                                             );
 
                                                             saveRegisteredUser(

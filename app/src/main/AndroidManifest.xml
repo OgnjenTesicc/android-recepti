@@ -46,6 +46,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.profile.UserProfilesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.PublicProfileActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.admin.AdminUsersActivity"
             android:exported="false" />
 

@@ -9,6 +9,7 @@ public final class FirestoreCollections {
     public static final String USERS = "users";
     public static final String USERNAMES = "usernames";
     public static final String PUBLIC_PROFILES = "publicProfiles";
+    public static final String PROFILE_IMAGES = "profileImages";
 
     // Recipes
     public static final String RECIPES = "recipes";

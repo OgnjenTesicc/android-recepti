@@ -14,14 +14,15 @@ are the starting point for implementation.
 - Document fields use camelCase.
 - Entity identifiers are strings.
 - Document ID and the id field must match, except for
-  username reservations.
+  username reservations and profile image documents.
 - References to other entities are stored as their IDs.
 - New entity IDs should be generated before local insertion.
 - Enum values use their Java enum names.
 - Date and time values use Unix epoch milliseconds.
 - Durations are stored in minutes.
 - Optional values may be null.
-- Media is represented by URLs, not binary image data.
+- Media is normally represented by URLs. Small profile images are
+  an explicit exception (see User data).
 - Changes to shared models must be agreed upon by the team.
 
 ## User data
@@ -31,8 +32,27 @@ are the starting point for implementation.
 | users | User |
 | publicProfiles | PublicProfile |
 | usernames | Username reservation |
+| profileImages | Compressed profile image |
 
 Private user data must not be exposed through public profiles.
+Region and biography are strings; region has a maximum of 80 characters
+and biography 500. Region may be empty during registration but is
+required when saving a profile edit. Biography is optional. Client
+validation and Firestore Rules must enforce these constraints.
+
+Profile images are stored in profileImages/{userId} as a single
+Firestore bytes field named image. The Android client encodes a JPEG
+with a maximum dimension of 512 pixels and a maximum size of 128 KiB.
+The document ID is the user ID; no additional id field is stored.
+Only verified users can read individual images, and only the verified
+owner may create, replace or remove their image. Image listing is denied.
+The existing profileImageUrl field is retained for compatibility but is
+not used for these Firestore-backed avatars. A missing document means
+that the default avatar is displayed.
+
+Verified users can browse publicProfiles using queries limited to 20
+results per request. Private users documents remain inaccessible to
+other users.
 
 Username reservations support login by username.
 The current email lookup mechanism requires further privacy
@@ -66,6 +86,18 @@ Allergens are determined from recipe ingredients and their
 allergen relationships.
 
 Recipe ratings are derived from the ratings collection.
+
+The recipes collection currently represents published recipes; there
+is no draft or removed status in the shared model. The profile recipe
+count is a server-side count aggregation filtered by authorId. It is not
+stored in the user profile, and local unpublished changes are excluded.
+If moderation or drafts introduce a visibility/status field later,
+update the count query and its access rules consistently with that change.
+
+Recipe.authorRegionAtCreation is a snapshot of the author's region when
+the recipe is created. Profile edits must not update existing recipes'
+region snapshots. The recipe creation implementation must populate this
+field and preserve it when editing existing recipes.
 
 ## Catalog data
 

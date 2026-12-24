@@ -1,101 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_title"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="24dp" />
-
-        <ImageView
-            android:id="@+id/profileImageView"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:src="@android:drawable/ic_menu_myplaces"
-            android:contentDescription="@string/profile_image"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:id="@+id/profileUsernameTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="12dp" />
-
-        <TextView
-            android:id="@+id/profileEmailTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textSize="16sp"
-            android:layout_marginBottom="24dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_region"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/profileRegionTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_bio"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/profileBioTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:layout_marginBottom="24dp" />
-
-        <Button
-            android:id="@+id/editProfileButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_edit" />
-
-        <Button
-            android:id="@+id/changePasswordButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_change_password" />
-
-        <Button
-            android:id="@+id/adminButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_administration"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/logoutButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_logout" />
-
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_title" android:textColor="?attr/colorOnSurface" android:textSize="26sp" android:textStyle="bold" android:layout_marginBottom="16dp"/>
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+                <com.google.android.material.imageview.ShapeableImageView android:id="@+id/profileImageView" android:layout_width="112dp" android:layout_height="112dp" android:layout_gravity="center_horizontal" android:layout_marginBottom="12dp" android:scaleType="centerCrop" android:src="@drawable/ic_profile_avatar" android:contentDescription="@string/profile_image" app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.AndroidRecepti.ProfileAvatar"/>
+                <TextView android:id="@+id/profileUsernameTextView" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="?attr/colorOnSurface" android:textSize="24sp" android:textStyle="bold" android:layout_marginBottom="4dp"/>
+                <TextView android:id="@+id/profileEmailTextView" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="14sp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginTop="10dp" android:layout_marginBottom="12dp" android:padding="8dp">
+                    <TextView android:id="@+id/profileRecipeCountTextView" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_recipe_count_loading" android:gravity="center" android:textColor="?attr/colorPrimary" android:textSize="24sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_recipe_count" android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="14sp"/>
+                </LinearLayout>
+                <ProgressBar android:id="@+id/profileImageProgress" android:contentDescription="@string/profile_image_processing" style="?android:attr/progressBarStyleSmall" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:visibility="gone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/changeProfileImageButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_image_change"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/removeProfileImageButton" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_image_remove" android:enabled="false"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_region" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/profileRegionTextView" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:layout_marginBottom="16dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_bio" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/profileBioTextView" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:layout_marginBottom="16dp"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/editProfileButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_edit"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/otherProfilesButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/public_profiles_title"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeColor="?attr/colorOutlineVariant" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+                <com.google.android.material.button.MaterialButton android:id="@+id/changePasswordButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_change_password"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/adminButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_administration" android:visibility="gone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/logoutButton" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_logout"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-
 </ScrollView>

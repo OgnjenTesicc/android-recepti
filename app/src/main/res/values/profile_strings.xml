@@ -12,4 +12,40 @@
     <string name="profile_administration">Administracija</string>
     <string name="profile_logout">Odjavi se</string>
 
+    <string name="profile_image_change">Promeni profilnu sliku</string>
+    <string name="profile_image_remove">Ukloni profilnu sliku</string>
+    <string name="profile_image_saved">Profilna slika je sačuvana.</string>
+    <string name="profile_image_removed">Profilna slika je uklonjena.</string>
+    <string name="profile_image_load_failed">Profilna slika nije mogla da se učita.</string>
+    <string name="profile_image_save_failed">Profilna slika nije mogla da se sačuva.</string>
+    <string name="profile_image_remove_failed">Profilna slika nije mogla da se ukloni.</string>
+    <string name="profile_image_invalid">Izabrana slika nije podržana ili ne može da se obradi.</string>
+    <string name="profile_image_remove_confirm">Da li želite da uklonite profilnu sliku?</string>
+    <string name="profile_image_confirm">Ukloni</string>
+    <string name="profile_image_cancel">Otkaži</string>
+
+    <string name="profile_image_processing">Obrada profilne slike</string>
+    <string name="public_profiles_title">Drugi korisnici</string>
+    <string name="public_profiles_back">Nazad</string>
+    <string name="public_profiles_load_more">Učitaj još</string>
+    <string name="public_profiles_empty">Nema drugih korisnika za prikaz.</string>
+    <string name="public_profiles_load_failed">Korisnici nisu mogli da se učitaju.</string>
+    <string name="public_profiles_retry">Pokušaj ponovo</string>
+    <string name="public_profile_load_failed">Korisnički profil nije mogao da se učita.</string>
+    <string name="profile_recipe_count">Broj objavljenih recepata</string>
+    <string name="profile_recipe_count_loading">Učitavanje…</string>
+    <string name="profile_recipe_count_unavailable">Nije dostupno</string>
+    <string name="public_profile_title">Korisnički profil</string>
+    <string name="edit_profile_title">Izmena profila</string>
+    <string name="edit_profile_username">Korisničko ime</string>
+    <string name="edit_profile_username_locked">Korisničko ime nije moguće menjati.</string>
+    <string name="edit_profile_region_hint">Region (obavezno)</string>
+    <string name="edit_profile_bio_hint">Biografija (opciono)</string>
+    <string name="edit_profile_save">Sačuvaj izmene</string>
+    <string name="edit_profile_region_invalid">Unesite region u jednom redu (najviše 80 znakova).</string>
+    <string name="edit_profile_bio_invalid">Biografija može imati najviše 500 znakova.</string>
+    <string name="edit_profile_load_failed">Podaci profila nisu mogli da se učitaju.</string>
+    <string name="edit_profile_save_failed">Izmene profila nisu sačuvane. Pokušajte ponovo.</string>
+    <string name="edit_profile_saved">Profil je uspešno izmenjen.</string>
+    <string name="edit_profile_cache_failed">Profil je sačuvan na serveru, ali lokalno čuvanje nije uspelo.</string>
 </resources>

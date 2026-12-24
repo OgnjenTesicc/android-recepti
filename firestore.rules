@@ -60,6 +60,17 @@ match /ingredientAllergens/{relationId} {
   allow write: if false;
 }
 
+    function validProfileFields(data, requireRegion) {
+      return data.region is string
+             && data.region.size() <= 80
+             && (
+               (!requireRegion && data.region == "")
+               || data.region.matches('.*[^[:space:]].*')
+             )
+             && data.bio is string
+             && data.bio.size() <= 500;
+    }
+
     function publicProfileMatches(profile, user) {
       return profile.keys().hasOnly([
                "id", "username", "profileImageUrl", "region", "bio"
@@ -79,6 +90,7 @@ match /ingredientAllergens/{relationId} {
       allow list: if false;
 
       allow create: if isOwner(userId)
+                    && validProfileFields(request.resource.data, false)
                     && request.resource.data.id == userId
                     && request.resource.data.role == "USER"
                     && request.resource.data.keys().hasAll([
@@ -96,16 +108,17 @@ match /ingredientAllergens/{relationId} {
                       request.resource.data
                     );
 
-      allow update: if isOwner(userId)
-                    && isVerified()
-                    && request.resource.data.diff(resource.data)
-                       .affectedKeys().hasOnly([
-                         "profileImageUrl", "region", "bio"
-                       ])
-                    && publicProfileMatches(
-                      getAfter(/databases/$(database)/documents/publicProfiles/$(userId)).data,
-                      request.resource.data
-                    );
+     allow update: if isOwner(userId)
+              && isVerified()
+              && validProfileFields(request.resource.data, true)
+              && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly([
+                   "profileImageUrl", "region", "bio"
+                 ])
+              && publicProfileMatches(
+                getAfter(/databases/$(database)/documents/publicProfiles/$(userId)).data,
+                request.resource.data
+              );
 
       allow update: if isAdmin()
               && request.auth.uid != userId
@@ -120,12 +133,34 @@ match /ingredientAllergens/{relationId} {
                     );
     }
 
+    // Profilne fotografije
+    match /profileImages/{userId} {
+
+      allow get: if isVerified();
+
+      allow list: if false;
+
+      allow create, update: if isOwner(userId)
+                            && isVerified()
+                            && request.resource.data.keys()
+                               .hasOnly(["image"])
+                            && request.resource.data.image is bytes
+                            && request.resource.data.image.size() > 0
+                            && request.resource.data.image.size() <= 131072;
+
+      allow delete: if isOwner(userId)
+                    && isVerified();
+    }
+
     // Javni korisnicki profili
     match /publicProfiles/{userId} {
 
       allow get: if isVerified();
 
-      allow list: if isAdmin();
+      allow list: if isAdmin()
+              || (isVerified()
+                  && request.query.limit != null
+                  && request.query.limit <= 20);
 
       allow create, update: if isOwner(userId)
                            && (isVerified() || !exists(
@@ -166,5 +201,12 @@ match /ingredientAllergens/{relationId} {
       allow delete: if isSignedIn()
                     && resource.data.userId == request.auth.uid;
     }
+
+    // Objavljeni recepti
+    match /recipes/{recipeId} {
+      allow read: if isVerified();
+      allow write: if false;
+    }
+
   }
 }
